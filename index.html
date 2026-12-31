@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year Oun Ariya!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000000;
+    --indigo: #14054C;
+    --gold: #FFD376;
+    --ivory: #FFFFF0;
+    --silver: #CFCFCF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: linear-gradient(to bottom, var(--black) 0%, var(--indigo) 100%) fixed;
+    color: var(--ivory);
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 64px;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  #fireworks {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    padding: 40px 32px 36px;
+    text-align: center;
+    background: rgba(255, 255, 240, 0.06);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(207, 207, 207, 0.28);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 211, 118, 0.08);
+    opacity: 0;
+    transform: translateY(18px);
+    animation: cardIn 1.6s ease-out 0.3s forwards;
+  }
+  @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+
+  .photo {
+    width: 170px;
+    height: 170px;
+    margin: 0 auto 28px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 22px rgba(255, 211, 118, 0.5), 0 0 60px rgba(255, 211, 118, 0.2);
+    overflow: hidden;
+    background: rgba(20, 5, 76, 0.6);
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  h1 {
+    font-family: "Great Vibes", "Cormorant Garamond", cursive;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 10vw, 3.6rem);
+    line-height: 1.15;
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(255, 211, 118, 0.35);
+    margin-bottom: 18px;
+  }
+  .rule {
+    width: 90px;
+    height: 1px;
+    margin: 0 auto 22px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .message {
+    font-size: 1.28rem;
+    line-height: 1.65;
+    color: var(--ivory);
+    max-width: 44ch;
+    margin: 0 auto 24px;
+  }
+  .signature {
+    font-family: "Great Vibes", cursive;
+    font-size: 2rem;
+    color: var(--gold);
+  }
+  .hint {
+    position: fixed;
+    bottom: 18px;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    text-align: center;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--silver);
+    opacity: 0.75;
+    pointer-events: none;
+    animation: hintPulse 3.5s ease-in-out infinite;
+  }
+  @keyframes hintPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+
+  @media (max-width: 480px) {
+    .card { padding: 32px 22px 28px; border-radius: 20px; }
+    .photo { width: 140px; height: 140px; }
+    .message { font-size: 1.15rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { animation-duration: 0.01s; animation-delay: 0s; }
+    .hint { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<main class="card">
+
+  <!-- PHOTO: change "photo.jpg" below to your own image filename (keep the file in the same folder as index.html) -->
+  <div class="photo">
+    <img src="Ariya.jpg" alt="Photo of my girlfriend">
+  </div>
+
+  <!-- HEADING: edit the title text here -->
+  <h1>Happy New Year Oun Ariya!</h1>
+  <div class="rule"></div>
+
+  <!-- MESSAGE: replace this paragraph with your personal message to her -->
+  <p class="message">
+    Write your personal message here. Tell her what this past year meant to you,
+    what you love most about her, and what you're looking forward to together in 2027.
+  </p>
+
+  <!-- SIGNATURE: edit your name here -->
+  <p class="signature">— Rak</p>
+
+</main>
+
+<p class="hint">Tap anywhere for fireworks</p>
+
+<script>
+(function () {
+  var canvas = document.getElementById("fireworks");
+  var ctx = canvas.getContext("2d", { alpha: true });
+  var W = 0, H = 0, dpr = 1;
+  var COLORS = ["#FFD376", "#FFFFF0", "#CFCFCF", "#FFB347", "#FF9EB5", "#9EC9FF"];
+  var GOLD = "#FFD376", IVORY = "#FFFFF0", PINK = "#FF9EB5";
+  var rockets = [], particles = [], freeParticles = [], haze = [], flashes = [];
+  var MAX_PARTICLES = 720, MAX_ROCKETS = 10;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lastTime = 0, elapsed = 0, nextLaunch = 0.35, finaleAt = 23, finale = null;
+  var lastHeart = false, lastTap = 0, lastTapX = 0, lastTapY = 0;
+  var wind = 0, windTarget = 0, windClock = 0, sprites = {};
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(a) { return a[(Math.random() * a.length) | 0]; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function rgba(hex, alpha) {
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")";
+  }
+  function sprite(color, radius) {
+    var c = document.createElement("canvas"), g;
+    c.width = c.height = 64; g = c.getContext("2d");
+    var grad = g.createRadialGradient(32, 32, 0, 32, 32, radius);
+    grad.addColorStop(0, color); grad.addColorStop(0.2, color);
+    grad.addColorStop(0.48, color.replace("1)", "0.3)"));
+    grad.addColorStop(1, color.replace("1)", "0)"));
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64); return c;
+  }
+  COLORS.forEach(function (c) { sprites[c] = sprite(rgba(c, 1), 31); });
+  sprites.white = sprite("rgba(255,255,240,1)", 31);
+  sprites.gold = sprite("rgba(255,211,118,1)", 31);
+  sprites.smoke = sprite("rgba(207,207,207,1)", 31);
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize); resize();
+
+  function makeParticle(x, y, vx, vy, color, size, life, kind) {
+    var p = freeParticles.pop() || {};
+    p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.age = 0; p.life = life;
+    p.color = color; p.size = size; p.kind = kind; p.phase = rand(0, 6.28);
+    p.drag = kind === "heart" ? 0.998 : 0.986;
+    p.gravity = kind === "heart" ? 8 : (kind === "willow" ? 37 : 23);
+    p.split = kind === "crossette"; p.splitDone = false; p.ember = Math.random() < 0.3;
+    particles.push(p);
+  }
+  function removeParticle(i) {
+    var p = particles[i]; particles[i] = particles[particles.length - 1]; particles.pop();
+    if (freeParticles.length < MAX_PARTICLES) freeParticles.push(p);
+  }
+  function flash(x, y, power) {
+    if (flashes.length < 8) flashes.push({ x: x, y: y, age: 0, life: 0.27, power: power });
+    if (haze.length < 12) haze.push({ x: x, y: y, age: 0, life: 2.5, size: 25 + power * 8 });
+  }
+  function heartBurst(x, y, tap) {
+    var mobile = W < 600, minSide = Math.min(W, H);
+    var width = minSide * (mobile ? 0.39 : 0.41);
+    var scale = width / 32;
+    var count = mobile ? 62 : 104;
+    if (reduced) count = Math.max(42, Math.floor(count * 0.72));
+    var step = Math.max(1, Math.floor(104 / count));
+    for (var i = 0; i < 104 && particles.length < MAX_PARTICLES; i += step) {
+      var t = i / 104 * Math.PI * 2;
+      var px = 16 * Math.pow(Math.sin(t), 3) * scale;
+      var py = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * scale;
+      var speed = tap ? 1.08 : 1;
+      makeParticle(x, y, px * speed, py * speed, i % 7 === 0 ? PINK : (i % 4 === 0 ? IVORY : GOLD), mobile ? 2 : 2.4, reduced ? 1.6 : 2.55, "heart");
+    }
+    flash(x, y, 1.8);
+  }
+  function burst(x, y, color, type, power, tap) {
+    type = type || pick(["sphere", "sphere", "ring", "willow", "peony", "crossette", "double"]);
+    var mobile = W < 600, count = Math.floor((mobile ? 48 : 78) * power);
+    if (reduced) count = Math.floor(count * 0.58);
+    if (tap) count = Math.floor(count * 1.14);
+    var speed = (mobile ? 88 : 118) * power * (tap ? 1.08 : 1);
+    var palette = [color || GOLD, pick(COLORS), IVORY];
+    for (var i = 0; i < count && particles.length < MAX_PARTICLES; i++) {
+      var a = type === "ring" ? Math.PI * 2 * i / count : rand(0, Math.PI * 2);
+      var s = speed * (type === "ring" ? rand(0.92, 1.08) : rand(type === "willow" ? 0.42 : 0.3, 1));
+      makeParticle(x, y, Math.cos(a) * s, Math.sin(a) * s, type === "willow" ? GOLD : pick(palette), rand(1.3, 2.2), type === "willow" ? rand(2.2, 3.1) : rand(1.25, 2), type);
+    }
+    flash(x, y, tap ? 1.25 : 1);
+    if (type === "double") {
+      setTimeout(function () { burst(x + rand(-28, 28), y + rand(-24, 20), color, "peony", power * 0.68, false); }, 260);
+    }
+  }
+  function launch(x, y, opts) {
+    opts = opts || {};
+    if (rockets.length >= MAX_ROCKETS) return;
+    var tx = x === undefined ? rand(W * 0.12, W * 0.88) : x;
+    var ty = y === undefined ? rand(H * 0.14, H * 0.45) : y;
+    var heart = !!opts.heart;
+    if (heart && y === undefined) ty = clamp(H * 0.34, 100, H - 160);
+    var sx = opts.tap ? tx + rand(-22, 22) : clamp(tx + rand(-W * 0.25, W * 0.25), 8, W - 8);
+    var duration = rand(0.95, 1.42) * (reduced ? 1.18 : 1);
+    rockets.push({ sx: sx, sy: H + 2, x: sx, y: H + 2, tx: tx, ty: ty, age: 0, duration: duration,
+      phase: rand(0, 6), wobble: rand(6, 14), trail: [], trailClock: 0, color: pick(COLORS.slice(0, 3)),
+      type: opts.type, heart: heart, tap: !!opts.tap, power: opts.tap ? 1.18 : (heart ? 1.2 : 1) });
+  }
+  function split(p) {
+    p.splitDone = true;
+    for (var i = 0; i < 4 && particles.length < MAX_PARTICLES; i++) {
+      var a = i * Math.PI / 2;
+      makeParticle(p.x, p.y, Math.cos(a) * rand(35, 60), Math.sin(a) * rand(35, 60), pick([GOLD, IVORY, PINK]), 1.2, 0.65, "spark");
+    }
+  }
+  function step(dt) {
+    elapsed += dt; windClock += dt;
+    if (windClock > 3) { windClock = 0; windTarget = rand(-7, 7); }
+    wind += (windTarget - wind) * Math.min(1, dt * 0.35);
+    if (finale) {
+      finale.wait -= dt;
+      if (finale.wait <= 0 && finale.left > 0) {
+        finale.left--; finale.wait = reduced ? 0.8 : rand(0.2, 0.34);
+        if (finale.left) launch(undefined, rand(H * 0.12, H * 0.46), { type: pick(["sphere", "ring", "willow", "peony"]) });
+        else heartBurst(finale.x, finale.y, false);
+      }
+      if (!finale.left && !rockets.length) finale = null;
+    } else {
+      nextLaunch -= dt;
+      if (nextLaunch <= 0) {
+        var isHeart = !lastHeart && Math.random() < (reduced ? 0.08 : 1 / 6);
+        if (isHeart) launch(undefined, undefined, { heart: true }); else launch();
+        lastHeart = isHeart; nextLaunch = reduced ? rand(4, 6) : rand(2.1, 3.5);
+      }
+      if (elapsed >= finaleAt) {
+        finale = { left: Math.floor(rand(5, 9)), wait: 0, x: rand(W * 0.32, W * 0.68), y: clamp(H * 0.34, 100, H - 160) };
+        finaleAt = elapsed + rand(20, 30);
+      }
+    }
+    for (var r = rockets.length - 1; r >= 0; r--) {
+      var q = rockets[r]; q.age += dt;
+      var u = Math.min(1, q.age / q.duration), ease = 1 - Math.pow(1 - u, 2.2);
+      q.x = q.sx + (q.tx - q.sx) * ease + Math.sin(q.age * 5 + q.phase) * q.wobble * (1 - u);
+      q.y = q.sy + (q.ty - q.sy) * ease;
+      q.trailClock += dt;
+      if (q.trailClock > 0.035) {
+        q.trailClock = 0; q.trail.push({ x: q.x, y: q.y, age: 0 });
+        if (q.trail.length > 10) q.trail.shift();
+        if (Math.random() < 0.45 && particles.length < MAX_PARTICLES) makeParticle(q.x, q.y, rand(-15, 15), rand(18, 55), pick([q.color, GOLD, IVORY]), 1, 0.45, "spark");
+      }
+      q.trail.forEach(function (p) { p.age += dt; });
+      if (u >= 1) {
+        if (q.heart) heartBurst(q.tx, q.ty, q.tap); else burst(q.x, q.y, q.color, q.type, q.power, q.tap);
+        rockets.splice(r, 1);
+      }
+    }
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i]; p.age += dt;
+      p.vx = (p.vx + wind * dt) * Math.pow(p.drag, dt * 60);
+      p.vy = p.vy * Math.pow(p.drag, dt * 60) + p.gravity * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.split && !p.splitDone && p.age / p.life > 0.55) split(p);
+      if (p.age >= p.life) removeParticle(i);
+    }
+    for (var h = haze.length - 1; h >= 0; h--) { haze[h].age += dt; if (haze[h].age >= haze[h].life) haze.splice(h, 1); }
+    for (var f = flashes.length - 1; f >= 0; f--) { flashes[f].age += dt; if (flashes[f].age >= flashes[f].life) flashes.splice(f, 1); }
+  }
+  function draw() {
+    // soft fade to leave light trails while keeping the page gradient visible
+    ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,0.16)"; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    for (var h = 0; h < haze.length; h++) {
+      var z = haze[h], a = (1 - z.age / z.life) * 0.07;
+      ctx.globalAlpha = a; ctx.drawImage(sprites.smoke, z.x - z.size, z.y - z.size, z.size * 2, z.size * 2);
+    }
+    for (var f = 0; f < flashes.length; f++) {
+      var fl = flashes[f], fu = fl.age / fl.life;
+      ctx.globalAlpha = (1 - fu) * (1 - fu) * 0.14 * fl.power;
+      ctx.drawImage(sprites.white, fl.x - 120, fl.y - 120, 240, 240);
+    }
+    for (var r = 0; r < rockets.length; r++) {
+      var q = rockets[r];
+      for (var t = 0; t < q.trail.length; t++) {
+        ctx.globalAlpha = (1 - q.trail[t].age / 0.42) * 0.5;
+        ctx.drawImage(sprites.gold, q.trail[t].x - 7, q.trail[t].y - 7, 14, 14);
+      }
+      ctx.globalAlpha = 0.95; ctx.drawImage(sprites.white, q.x - 6, q.y - 6, 12, 12);
+    }
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i], u = p.age / p.life;
+      var alpha = u < 0.1 ? u / 0.1 : (1 - u) / 0.9;
+      if (u > 0.78) alpha *= 0.72 + 0.28 * Math.sin(p.age * 13 + p.phase);
+      var c = u < 0.13 ? IVORY : (u > 0.72 && p.ember ? "#FFB347" : p.color);
+      var sz = p.size * (0.7 + alpha * 0.45);
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.drawImage(sprites[c] || sprites.gold, p.x - sz * 3.5, p.y - sz * 3.5, sz * 7, sz * 7);
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.6, sz * 0.45), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  }
+  function frame(now) {
+    if (document.hidden) { lastTime = 0; requestAnimationFrame(frame); return; }
+    if (!lastTime) lastTime = now;
+    var dt = Math.min(0.034, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now;
+    step(dt); draw(); requestAnimationFrame(frame);
+  }
+
+  // Auto-launch at a relaxed pace
+  setTimeout(function () { heartBurst(W * 0.5, clamp(H * 0.34, 100, H - 160), false); }, 8000);
+
+  // Click / tap anywhere launches a firework at that position
+  window.addEventListener("pointerdown", function (e) {
+    var now = performance.now();
+    if (now - lastTap < 420 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 48) {
+      heartBurst(e.clientX, e.clientY, true); lastTap = 0;
+    } else {
+      launch(e.clientX, e.clientY, { tap: true }); lastTap = now; lastTapX = e.clientX; lastTapY = e.clientY;
+    }
+  }, { passive: true });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) lastTime = 0; });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
